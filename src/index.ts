@@ -98,21 +98,18 @@ async function getLatestBundleVersion() {
 
 	let client_version = (await response.text()).trim();
 
-
-	let vi = process.argv.indexOf('--version');
-	if (vi != -1 && vi + 1 < process.argv.length) {
-		client_version = process.argv[vi+1];
-	}
-	// You may need to periodically change this when a new client is released.
-	// Sometimes the server does not track the correct minimum version.
-	else if (client_version === '12.2.3') {
-		client_version = '12.3.0';
-	}
-
-	vi = process.argv.indexOf('--server');
+	let vi = process.argv.indexOf('--server');
 	let env = process.env.ASSET_ENV || 'production';
 	if (vi !== -1 && vi + 1 < process.argv.length) {
 		env = process.argv[vi+1];
+	}
+
+	vi = process.argv.indexOf('--version');
+	if (vi != -1 && vi + 1 < process.argv.length) {
+		client_version = process.argv[vi+1];
+	}
+	else {
+		client_version = await testForLaterVersion(env, client_version);
 	}
 
 	console.log(client_version);
@@ -124,6 +121,43 @@ async function getLatestBundleVersion() {
 	let bundle_version = (await response.text()).trim();
 
 	return {client_version, bundle_version};
+}
+
+async function testForLaterVersion(env: string, client_version: string) {
+	console.log(`Input version: v${client_version}, checking for later versions...`);
+	let parts = client_version.split(".");
+
+	let major = Number(parts[0]);
+	let minor = Number(parts[1]);
+	let revision = Number(parts[0]);
+	let hunt = `${major}.${minor+1}.0`;
+
+	try {
+		let response = await fetch(`https://stt-cdn-services.s3.amazonaws.com/${env}/${CLIENT_PLATFORM_FOLDER}_${client_version}.txt`);
+		if (response.ok) {
+			console.log(`Latest version v${hunt} found! Configuring...`);
+			return hunt;
+		}
+	}
+	catch {
+
+	}
+
+	hunt = `${major}.${minor}.${revision + 1}`;
+
+	try {
+		console.log(`Check if v${hunt} assets exist...`);
+		let response = await fetch(`https://stt-cdn-services.s3.amazonaws.com/${env}/${CLIENT_PLATFORM_FOLDER}_${client_version}.txt`);
+		if (response.ok) {
+			console.log(`Latest version v${hunt} found! Configuring...`);
+			return hunt;
+		}
+	}
+	catch {
+	}
+
+	console.log(`No new version found. Using v${client_version}`);
+	return client_version;
 }
 
 async function loadAssetURL(client_version: string, bundle_version: string) {
