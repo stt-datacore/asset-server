@@ -133,8 +133,21 @@ async function testForLaterVersion(env: string, client_version: string) {
 	let hunt = `${major}.${minor+1}.0`;
 
 	try {
-		let response = await fetch(`https://stt-cdn-services.s3.amazonaws.com/${env}/${CLIENT_PLATFORM_FOLDER}_${client_version}.txt`);
+		console.log(`Test v${hunt}...`);
+		let response = await fetch(`https://stt-cdn-services.s3.amazonaws.com/${env}/${CLIENT_PLATFORM_FOLDER}_${hunt}.txt`);
 		if (response.ok) {
+			try {
+				let hunt2 = `${major}.${minor+1}.1`;
+				console.log(`Test v${hunt2}...`);
+				response = await fetch(`https://stt-cdn-services.s3.amazonaws.com/${env}/${CLIENT_PLATFORM_FOLDER}_${hunt2}.txt`);
+				if (response.ok) {
+					console.log(`Latest version v${hunt2} found! Configuring...`);
+					return hunt2;
+				}
+			}
+			catch {
+
+			}
 			console.log(`Latest version v${hunt} found! Configuring...`);
 			return hunt;
 		}
@@ -146,8 +159,8 @@ async function testForLaterVersion(env: string, client_version: string) {
 	hunt = `${major}.${minor}.${revision + 1}`;
 
 	try {
-		console.log(`Check if v${hunt} assets exist...`);
-		let response = await fetch(`https://stt-cdn-services.s3.amazonaws.com/${env}/${CLIENT_PLATFORM_FOLDER}_${client_version}.txt`);
+		console.log(`Test v${hunt}...`);
+		let response = await fetch(`https://stt-cdn-services.s3.amazonaws.com/${env}/${CLIENT_PLATFORM_FOLDER}_${hunt}.txt`);
 		if (response.ok) {
 			console.log(`Latest version v${hunt} found! Configuring...`);
 			return hunt;
