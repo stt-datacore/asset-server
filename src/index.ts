@@ -129,7 +129,7 @@ async function testForLaterVersion(env: string, client_version: string) {
 
 	let major = Number(parts[0]);
 	let minor = Number(parts[1]);
-	let revision = Number(parts[0]);
+	let revision = Number(parts[2]);
 	let hunt = `${major}.${minor+1}.0`;
 
 	try {
